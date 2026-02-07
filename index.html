@@ -1,0 +1,1362 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Interest-Free Container Home Financing Calculator</title>
+  <style>
+    :root{
+      --bg:#07140e;
+      --panel:#0c1f15;
+      --card:#0f2a1c;
+      --card2:#0b2016;
+      --ink:#eaf6ef;
+      --muted:#b8d7c2;
+      --line:rgba(234,246,239,.14);
+      --accent:#19b26b;
+      --accent2:#33d38a;
+      --warn:#ffcc66;
+      --bad:#ff6b6b;
+      --good:#5ce0a2;
+      --shadow: 0 18px 40px rgba(0,0,0,.45);
+      --radius: 18px;
+      --radius2: 14px;
+      --focus: 0 0 0 3px rgba(25,178,107,.25);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: var(--sans);
+      color: var(--ink);
+      background:
+        radial-gradient(900px 500px at 20% -10%, rgba(25,178,107,.22), transparent 60%),
+        radial-gradient(800px 520px at 100% 0%, rgba(51,211,138,.12), transparent 60%),
+        linear-gradient(180deg, var(--bg), #050b08 70%);
+      min-height:100vh;
+    }
+    a{color:var(--accent2)}
+    .wrap{max-width:1200px;margin:0 auto;padding:22px 16px 60px}
+    header{
+      display:flex;align-items:flex-start;justify-content:space-between;gap:16px;
+      padding:18px 18px 14px;border:1px solid var(--line);
+      background: linear-gradient(180deg, rgba(15,42,28,.9), rgba(12,31,21,.72));
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      position:sticky;top:12px;z-index:5;
+      backdrop-filter: blur(6px);
+    }
+    .brand h1{margin:0 0 6px;font-size:18px;letter-spacing:.2px}
+    .brand p{margin:0;color:var(--muted);font-size:13px;max-width:760px;line-height:1.4}
+    .pillbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+    .pill{
+      display:inline-flex;align-items:center;gap:8px;
+      padding:8px 10px;border:1px solid var(--line);
+      background:rgba(0,0,0,.18);
+      border-radius: 999px;
+      font-size:12px;color:var(--muted);
+      user-select:none;
+    }
+    .dot{width:8px;height:8px;border-radius:99px;background:var(--accent)}
+    .grid{
+      margin-top:16px;
+      display:grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap:14px;
+    }
+    @media (max-width: 980px){
+      header{position:relative;top:auto}
+      .grid{grid-template-columns:1fr}
+      .pillbar{justify-content:flex-start}
+    }
+
+    .panel{
+      border:1px solid var(--line);
+      background: linear-gradient(180deg, rgba(12,31,21,.75), rgba(8,18,13,.65));
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .panelHead{
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+      padding:14px 16px;border-bottom:1px solid var(--line);
+      background: rgba(0,0,0,.16);
+    }
+    .panelHead h2{margin:0;font-size:15px}
+    .panelHead small{color:var(--muted)}
+    .panelBody{padding:14px 16px}
+    .stepper{
+      display:flex;gap:8px;flex-wrap:wrap;
+      padding:10px 12px;border:1px solid var(--line);
+      background: rgba(0,0,0,.18);
+      border-radius: 999px;
+      align-items:center;
+    }
+    .step{
+      display:flex;align-items:center;gap:8px;
+      padding:8px 10px;border-radius:999px;
+      border:1px solid transparent;
+      color:var(--muted);
+      font-size:12px;
+      cursor:pointer;
+      user-select:none;
+    }
+    .step:hover{background:rgba(25,178,107,.08)}
+    .step.active{
+      color:var(--ink);
+      background:rgba(25,178,107,.14);
+      border-color: rgba(25,178,107,.35);
+    }
+    .step .num{
+      width:18px;height:18px;border-radius:99px;
+      display:inline-grid;place-items:center;
+      font-size:11px;
+      background:rgba(234,246,239,.08);
+      border:1px solid var(--line);
+      color:var(--ink);
+    }
+    .step.active .num{background:rgba(25,178,107,.25);border-color:rgba(25,178,107,.45)}
+    .content{
+      margin-top:12px;
+      border:1px solid var(--line);
+      border-radius: var(--radius2);
+      overflow:hidden;
+      background: rgba(0,0,0,.14);
+    }
+    .section{
+      display:none;
+      padding:14px 14px 16px;
+    }
+    .section.active{display:block}
+    .section h3{margin:0 0 10px;font-size:14px}
+    .two{
+      display:grid;grid-template-columns:1fr 1fr;gap:12px;
+    }
+    @media (max-width: 640px){
+      .two{grid-template-columns:1fr}
+    }
+    label{
+      display:block;
+      color:var(--muted);
+      font-size:12px;
+      margin:0 0 6px;
+    }
+    input, select, textarea{
+      width:100%;
+      padding:11px 11px;
+      border-radius: 12px;
+      border:1px solid rgba(234,246,239,.18);
+      background: rgba(4,10,7,.55);
+      color: var(--ink);
+      outline:none;
+      font-size:14px;
+    }
+    input:focus, select:focus, textarea:focus{box-shadow:var(--focus);border-color:rgba(25,178,107,.6)}
+    textarea{min-height:86px;resize:vertical}
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .hint{color:var(--muted);font-size:12px;line-height:1.35;margin-top:8px}
+    .btnrow{
+      margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between
+    }
+    .btn{
+      appearance:none;border:1px solid rgba(234,246,239,.18);
+      background: rgba(0,0,0,.18);
+      color: var(--ink);
+      padding:10px 12px;border-radius: 12px;
+      cursor:pointer;
+      font-weight:600;
+      font-size:13px;
+      display:inline-flex;align-items:center;gap:8px;
+    }
+    .btn:hover{border-color: rgba(25,178,107,.55); background: rgba(25,178,107,.10)}
+    .btn:focus{outline:none;box-shadow:var(--focus)}
+    .btn.primary{
+      background: linear-gradient(180deg, rgba(25,178,107,.92), rgba(18,130,78,.92));
+      border-color: rgba(25,178,107,.65);
+      color:#03110a;
+    }
+    .btn.primary:hover{filter:brightness(1.03)}
+    .btn.ghost{background:transparent}
+    .btn.bad{border-color: rgba(255,107,107,.4); background: rgba(255,107,107,.08)}
+    .btn.good{border-color: rgba(92,224,162,.35); background: rgba(92,224,162,.10)}
+    .kbd{
+      font-family: var(--mono);
+      font-size:11px;
+      padding:2px 6px;
+      border:1px solid var(--line);
+      border-radius: 8px;
+      color: var(--muted);
+      background: rgba(0,0,0,.18);
+    }
+
+    /* Right panel: results */
+    .metrics{
+      display:grid;grid-template-columns:1fr 1fr;gap:10px;
+    }
+    @media (max-width: 980px){ .metrics{grid-template-columns:1fr 1fr} }
+    @media (max-width: 520px){ .metrics{grid-template-columns:1fr} }
+    .metric{
+      padding:12px;border:1px solid var(--line);
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(15,42,28,.55), rgba(10,24,17,.5));
+    }
+    .metric .k{color:var(--muted);font-size:12px}
+    .metric .v{margin-top:6px;font-size:18px;font-weight:800;letter-spacing:.2px}
+    .metric .s{margin-top:6px;color:var(--muted);font-size:12px;line-height:1.35}
+    .badge{
+      display:inline-flex;align-items:center;gap:8px;
+      padding:8px 10px;border-radius: 999px;
+      border:1px solid var(--line);
+      background: rgba(0,0,0,.18);
+      color: var(--muted);
+      font-size:12px;
+    }
+    .badge.good{border-color: rgba(92,224,162,.35); color: #dff9eb}
+    .badge.warn{border-color: rgba(255,204,102,.35); color: #fff2d0}
+    .badge.bad{border-color: rgba(255,107,107,.35); color: #ffe0e0}
+    .chartBox{
+      margin-top:12px;
+      padding:12px;border:1px solid var(--line);
+      border-radius: 16px;
+      background: rgba(0,0,0,.16);
+    }
+    canvas{width:100%;height:220px;display:block}
+    .mini{
+      margin-top:10px;
+      display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between
+    }
+    .legend{display:flex;gap:10px;flex-wrap:wrap}
+    .key{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}
+    .swatch{width:12px;height:12px;border-radius: 4px;border:1px solid var(--line)}
+    .sw1{background: rgba(25,178,107,.9)}
+    .sw2{background: rgba(234,246,239,.55)}
+    .sw3{background: rgba(255,204,102,.75)}
+
+    .divider{height:1px;background:var(--line);margin:12px 0}
+    .list{
+      display:grid;gap:8px;margin-top:6px
+    }
+    .check{
+      display:flex;align-items:flex-start;gap:10px;
+      padding:10px;border:1px solid var(--line);
+      border-radius: 14px;background: rgba(0,0,0,.14);
+    }
+    .check input{width:18px;height:18px;margin-top:2px}
+    .check .t{font-size:13px}
+    .check .d{color:var(--muted);font-size:12px;margin-top:4px;line-height:1.35}
+    .foot{
+      margin-top:10px;
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.45;
+    }
+
+    /* Printable report (Save as PDF) */
+    #report{
+      display:none;
+      color:#0a0a0a;
+      background:#fff;
+      padding:24px;
+      font-family: var(--sans);
+    }
+    #report h1,#report h2,#report h3{margin:0 0 10px}
+    #report .muted{color:#444}
+    #report .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    #report table{width:100%;border-collapse:collapse}
+    #report th,#report td{border:1px solid #ddd;padding:8px;text-align:left;font-size:12px}
+    #report .ok{color:#0a7a3d}
+    #report .no{color:#b21a1a}
+    @media print{
+      body{background:#fff}
+      .wrap{display:none}
+      #report{display:block}
+      @page{margin:14mm}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <h1>Interest-Free Container Home Financing Calculator</h1>
+        <p>
+          A step-by-step, clean financing planner for container homes: cost inputs → choose financing model (co-op vs traditional) →
+          monthly payment (0% option) → savings chart → co-op profit-sharing → Islamic finance compliance checks → printable PDF report.
+        </p>
+      </div>
+      <div class="pillbar" aria-label="Status pills">
+        <div class="pill"><span class="dot"></span> Responsive • No external libraries</div>
+        <div class="pill"><span class="dot"></span> Cooperative + Traditional comparison</div>
+        <div class="pill"><span class="dot"></span> Print report (Save as PDF)</div>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- LEFT: Wizard -->
+      <section class="panel" aria-label="Calculator wizard">
+        <div class="panelHead">
+          <div>
+            <h2>Step-by-Step Flow</h2>
+            <small>Use <span class="kbd">Next</span>/<span class="kbd">Back</span> or click steps.</small>
+          </div>
+          <div class="stepper" role="tablist" aria-label="Steps">
+            <div class="step active" role="tab" tabindex="0" aria-selected="true" data-step="0"><span class="num">1</span> Costs</div>
+            <div class="step" role="tab" tabindex="0" aria-selected="false" data-step="1"><span class="num">2</span> Model</div>
+            <div class="step" role="tab" tabindex="0" aria-selected="false" data-step="2"><span class="num">3</span> Terms</div>
+            <div class="step" role="tab" tabindex="0" aria-selected="false" data-step="3"><span class="num">4</span> Co-op Share</div>
+            <div class="step" role="tab" tabindex="0" aria-selected="false" data-step="4"><span class="num">5</span> Compliance</div>
+          </div>
+        </div>
+
+        <div class="panelBody">
+          <div class="content" role="region" aria-label="Step content">
+            <!-- Step 1 -->
+            <div class="section active" data-sec="0" aria-label="Costs step">
+              <h3>1) Enter your project costs</h3>
+              <div class="two">
+                <div>
+                  <label for="land">Land cost (USD)</label>
+                  <input id="land" type="number" min="0" step="100" value="25000" inputmode="decimal" />
+                </div>
+                <div>
+                  <label for="container">Container(s) cost (USD)</label>
+                  <input id="container" type="number" min="0" step="100" value="18000" inputmode="decimal" />
+                </div>
+                <div>
+                  <label for="construction">Construction & finishing (USD)</label>
+                  <input id="construction" type="number" min="0" step="100" value="65000" inputmode="decimal" />
+                </div>
+                <div>
+                  <label for="permits">Permits, inspections, utilities (USD)</label>
+                  <input id="permits" type="number" min="0" step="50" value="7000" inputmode="decimal" />
+                </div>
+              </div>
+              <p class="hint">
+                Tip: Include site prep, foundation, delivery, hookups, and contingency inside “Construction & finishing” if needed.
+              </p>
+              <div class="btnrow">
+                <button class="btn ghost" id="resetAllBtn" type="button" title="Clear all fields">Clear all</button>
+                <div class="row">
+                  <button class="btn primary" id="next0" type="button">Next → Model</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="section" data-sec="1" aria-label="Model step">
+              <h3>2) Select a financing model</h3>
+              <div class="two">
+                <div>
+                  <label for="model">Financing model</label>
+                  <select id="model">
+                    <option value="coop" selected>Cooperative (interest-free, profit-sharing)</option>
+                    <option value="traditional">Traditional (interest-bearing loan comparison)</option>
+                    <option value="compare">Compare both (side-by-side)</option>
+                  </select>
+                  <p class="hint">
+                    “Compare both” shows an interest-bearing baseline alongside an interest-free co-op option to visualize savings.
+                  </p>
+                </div>
+                <div>
+                  <label for="down">Down payment / initial capital (USD)</label>
+                  <input id="down" type="number" min="0" step="100" value="15000" inputmode="decimal" />
+                  <p class="hint">This reduces the amount that needs financing (or co-op funding).</p>
+                </div>
+              </div>
+
+              <div class="divider"></div>
+
+              <div class="two">
+                <div>
+                  <label for="income">Household monthly budget limit (USD)</label>
+                  <input id="income" type="number" min="0" step="50" value="1800" inputmode="decimal" />
+                  <p class="hint">Used to flag affordability in your results.</p>
+                </div>
+                <div>
+                  <label for="buffer">Add a monthly buffer for maintenance (USD)</label>
+                  <input id="buffer" type="number" min="0" step="10" value="150" inputmode="decimal" />
+                  <p class="hint">Optional buffer: repairs, insurance, taxes, utilities, HOA, etc.</p>
+                </div>
+              </div>
+
+              <div class="btnrow">
+                <button class="btn" id="back1" type="button">← Back</button>
+                <button class="btn primary" id="next1" type="button">Next → Terms</button>
+              </div>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="section" data-sec="2" aria-label="Terms step">
+              <h3>3) Set repayment terms & 0% option</h3>
+              <div class="two">
+                <div>
+                  <label for="termYears">Term length (years)</label>
+                  <input id="termYears" type="number" min="1" max="40" step="1" value="10" inputmode="numeric" />
+                </div>
+                <div>
+                  <label for="rate">Traditional APR (for comparison, %)</label>
+                  <input id="rate" type="number" min="0" max="40" step="0.1" value="7.2" inputmode="decimal" />
+                </div>
+              </div>
+
+              <div class="two" style="margin-top:12px">
+                <div>
+                  <label for="zeroOption">Interest setting (applies to co-op option)</label>
+                  <select id="zeroOption">
+                    <option value="zero" selected>0% (no interest; pay principal only)</option>
+                    <option value="service">Service fee (flat monthly admin fee)</option>
+                  </select>
+                  <p class="hint">If you choose a service fee, it is shown separately (not “interest”). Keep it transparent.</p>
+                </div>
+                <div>
+                  <label for="adminFee">Monthly admin/service fee (USD)</label>
+                  <input id="adminFee" type="number" min="0" step="5" value="35" inputmode="decimal" />
+                  <p class="hint">Set to $0 if not used. Always disclose fee logic to avoid ambiguity.</p>
+                </div>
+              </div>
+
+              <div class="divider"></div>
+
+              <div class="two">
+                <div>
+                  <label for="extra">Extra monthly principal payment (USD)</label>
+                  <input id="extra" type="number" min="0" step="10" value="0" inputmode="decimal" />
+                  <p class="hint">Extra principal accelerates payoff in both models.</p>
+                </div>
+                <div>
+                  <label for="startDate">Start date</label>
+                  <input id="startDate" type="date" />
+                  <p class="hint">Used in the report summary.</p>
+                </div>
+              </div>
+
+              <div class="btnrow">
+                <button class="btn" id="back2" type="button">← Back</button>
+                <button class="btn primary" id="next2" type="button">Next → Co-op Share</button>
+              </div>
+            </div>
+
+            <!-- Step 4 -->
+            <div class="section" data-sec="3" aria-label="Co-op step">
+              <h3>4) Cooperative profit-sharing (for members)</h3>
+              <p class="hint">
+                This section estimates a transparent profit-sharing distribution (e.g., savings shared, rental profit, resale profit).
+                You can adapt the “profit pool” concept to your actual co-op agreement.
+              </p>
+              <div class="two">
+                <div>
+                  <label for="members">Number of co-op members</label>
+                  <input id="members" type="number" min="2" step="1" value="20" inputmode="numeric" />
+                </div>
+                <div>
+                  <label for="yourContribution">Your contribution (USD)</label>
+                  <input id="yourContribution" type="number" min="0" step="50" value="2500" inputmode="decimal" />
+                </div>
+                <div>
+                  <label for="totalContrib">Estimated total member contributions (USD)</label>
+                  <input id="totalContrib" type="number" min="1" step="100" value="60000" inputmode="decimal" />
+                </div>
+                <div>
+                  <label for="profitPoolPct">Profit pool allocated to members (%)</label>
+                  <input id="profitPoolPct" type="number" min="0" max="100" step="0.5" value="35" inputmode="decimal" />
+                </div>
+              </div>
+
+              <div class="two" style="margin-top:12px">
+                <div>
+                  <label for="expectedProfit">Expected co-op profit amount (USD)</label>
+                  <input id="expectedProfit" type="number" min="0" step="100" value="15000" inputmode="decimal" />
+                  <p class="hint">Example: net profit from resale, rental surplus, or savings distribution.</p>
+                </div>
+                <div>
+                  <label for="profitMethod">Distribution method</label>
+                  <select id="profitMethod">
+                    <option value="proRata" selected>Pro-rata by contribution</option>
+                    <option value="equal">Equal split across members</option>
+                    <option value="hybrid">Hybrid (50% equal, 50% pro-rata)</option>
+                  </select>
+                  <p class="hint">Choose a method that matches your co-op bylaws.</p>
+                </div>
+              </div>
+
+              <div class="btnrow">
+                <button class="btn" id="back3" type="button">← Back</button>
+                <button class="btn primary" id="next3" type="button">Next → Compliance</button>
+              </div>
+            </div>
+
+            <!-- Step 5 -->
+            <div class="section" data-sec="4" aria-label="Compliance step">
+              <h3>5) Islamic finance compliance checker</h3>
+              <p class="hint">
+                This is a practical checklist to catch common issues (riba/interest, gharar/ambiguity, unjust fees).
+                For formal rulings, consult qualified scholars and ensure contracts are reviewed.
+              </p>
+
+              <div class="list" role="group" aria-label="Compliance checklist">
+                <div class="check">
+                  <input id="c_noInterest" type="checkbox" checked />
+                  <div>
+                    <div class="t"><b>No interest (riba)</b> in the co-op option</div>
+                    <div class="d">No APR, no compounding, no “interest” hidden in fees.</div>
+                  </div>
+                </div>
+                <div class="check">
+                  <input id="c_assetBacked" type="checkbox" checked />
+                  <div>
+                    <div class="t"><b>Asset-backed & clear ownership path</b></div>
+                    <div class="d">Ownership, responsibilities, and transfer conditions are clearly stated.</div>
+                  </div>
+                </div>
+                <div class="check">
+                  <input id="c_clearFees" type="checkbox" checked />
+                  <div>
+                    <div class="t"><b>Transparent fees</b> (if any)</div>
+                    <div class="d">Admin/service fees are fixed, disclosed, and justified—no ambiguity.</div>
+                  </div>
+                </div>
+                <div class="check">
+                  <input id="c_noPenalty" type="checkbox" />
+                  <div>
+                    <div class="t"><b>No predatory late-payment penalty</b></div>
+                    <div class="d">If penalties exist, they should not enrich the financier (often donated to charity).</div>
+                  </div>
+                </div>
+                <div class="check">
+                  <input id="c_riskSharing" type="checkbox" checked />
+                  <div>
+                    <div class="t"><b>Risk & profit are shared</b> in the co-op structure</div>
+                    <div class="d">Members share outcomes according to a pre-agreed, fair method.</div>
+                  </div>
+                </div>
+                <div class="check">
+                  <input id="c_contractClarity" type="checkbox" checked />
+                  <div>
+                    <div class="t"><b>Contract clarity</b> (avoid gharar)</div>
+                    <div class="d">Scope, timelines, defects, warranties, and dispute resolution are documented.</div>
+                  </div>
+                </div>
+              </div>
+
+              <div style="margin-top:12px">
+                <label for="notes">Notes for your contract / scholar review</label>
+                <textarea id="notes" placeholder="Write any assumptions, fee logic, ownership sequence, and special terms you want included in the report..."></textarea>
+              </div>
+
+              <div class="btnrow">
+                <button class="btn" id="back4" type="button">← Back</button>
+                <div class="row">
+                  <button class="btn good" id="printBtn" type="button" title="Opens the browser print dialog; choose 'Save as PDF'">Download PDF report</button>
+                  <button class="btn primary" id="recalcBtn" type="button">Recalculate / Refresh results</button>
+                </div>
+              </div>
+
+              <div class="foot">
+                <b>PDF note:</b> This app generates a printable report and opens your browser’s print dialog.
+                Choose <b>Save as PDF</b> to download. (This avoids external PDF libraries.)
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: Results -->
+      <aside class="panel" aria-label="Results panel">
+        <div class="panelHead">
+          <div>
+            <h2>Results & Visualization</h2>
+            <small>Updates automatically as you type.</small>
+          </div>
+          <div id="statusBadge" class="badge warn" aria-live="polite">Enter inputs to see results</div>
+        </div>
+
+        <div class="panelBody">
+          <div class="metrics" aria-label="Key metrics">
+            <div class="metric">
+              <div class="k">Total project cost</div>
+              <div class="v" id="m_totalCost">$0</div>
+              <div class="s">Land + container + construction + permits</div>
+            </div>
+            <div class="metric">
+              <div class="k">Amount to finance / fund</div>
+              <div class="v" id="m_principal">$0</div>
+              <div class="s">After down payment</div>
+            </div>
+            <div class="metric">
+              <div class="k">Co-op monthly (0% option)</div>
+              <div class="v" id="m_coopMonthly">$0</div>
+              <div class="s">Principal / term (+ optional service fee)</div>
+            </div>
+            <div class="metric">
+              <div class="k">Traditional monthly (APR)</div>
+              <div class="v" id="m_tradMonthly">$0</div>
+              <div class="s">Amortized payment (comparison baseline)</div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="metrics" aria-label="Secondary metrics">
+            <div class="metric">
+              <div class="k">Total paid (co-op)</div>
+              <div class="v" id="m_coopTotalPaid">$0</div>
+              <div class="s">Principal + service fees (if any)</div>
+            </div>
+            <div class="metric">
+              <div class="k">Total paid (traditional)</div>
+              <div class="v" id="m_tradTotalPaid">$0</div>
+              <div class="s">Principal + interest over term</div>
+            </div>
+            <div class="metric">
+              <div class="k">Estimated interest avoided</div>
+              <div class="v" id="m_interestAvoided">$0</div>
+              <div class="s">Traditional total − co-op total (approx.)</div>
+            </div>
+            <div class="metric">
+              <div class="k">Affordability check</div>
+              <div class="v" id="m_afford">$0</div>
+              <div class="s">Budget limit vs payment + buffer</div>
+            </div>
+          </div>
+
+          <div class="chartBox" aria-label="Savings visualization">
+            <div class="row" style="justify-content:space-between;align-items:flex-end">
+              <div>
+                <div style="font-weight:800">Savings visualization</div>
+                <div class="hint" style="margin:6px 0 0">Cumulative paid over time: co-op vs traditional. (Monthly)</div>
+              </div>
+              <div class="legend" aria-label="Chart legend">
+                <div class="key"><span class="swatch sw1"></span> Co-op</div>
+                <div class="key"><span class="swatch sw2"></span> Traditional</div>
+                <div class="key"><span class="swatch sw3"></span> Interest gap</div>
+              </div>
+            </div>
+            <canvas id="chart" width="900" height="260" aria-label="Savings chart"></canvas>
+            <div class="mini">
+              <div class="hint" id="chartNote">—</div>
+              <button class="btn" id="exportCSV" type="button" title="Download amortization as CSV">Export schedule (CSV)</button>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="metric" aria-label="Profit sharing">
+            <div class="k">Co-op member profit-sharing estimate</div>
+            <div class="v" id="m_profitShare">$0</div>
+            <div class="s" id="m_profitShareNote">Based on your inputs in “Co-op Share”.</div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="row" style="justify-content:space-between">
+            <button class="btn" id="copySummary" type="button">Copy summary</button>
+            <button class="btn bad" id="clearDataBtn" type="button" title="Clear stored data and reset">Clear saved data</button>
+          </div>
+
+          <div class="foot">
+            This calculator is an educational tool for planning and transparency. Real projects require contracts, inspections,
+            local permits, insurance, and legal guidance.
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Printable report (used for Save as PDF) -->
+  <section id="report" aria-hidden="true">
+    <h1>Container Home Financing Report</h1>
+    <p class="muted" id="r_meta"></p>
+
+    <h2>Project totals</h2>
+    <div class="grid2">
+      <table>
+        <tr><th>Item</th><th>Amount</th></tr>
+        <tr><td>Land</td><td id="r_land"></td></tr>
+        <tr><td>Container(s)</td><td id="r_container"></td></tr>
+        <tr><td>Construction & finishing</td><td id="r_construction"></td></tr>
+        <tr><td>Permits / utilities</td><td id="r_permits"></td></tr>
+        <tr><td><b>Total project cost</b></td><td id="r_total"></td></tr>
+        <tr><td>Down payment</td><td id="r_down"></td></tr>
+        <tr><td><b>Amount to finance / fund</b></td><td id="r_principal"></td></tr>
+      </table>
+
+      <table>
+        <tr><th>Scenario</th><th>Monthly</th><th>Total paid</th></tr>
+        <tr><td>Co-op (0% option)</td><td id="r_coopMonthly"></td><td id="r_coopTotal"></td></tr>
+        <tr><td>Traditional (APR)</td><td id="r_tradMonthly"></td><td id="r_tradTotal"></td></tr>
+        <tr><td><b>Estimated interest avoided</b></td><td colspan="2" id="r_interest"></td></tr>
+        <tr><td><b>Affordability</b></td><td colspan="2" id="r_afford"></td></tr>
+      </table>
+    </div>
+
+    <h2>Co-op profit-sharing estimate</h2>
+    <table>
+      <tr><th>Input</th><th>Value</th></tr>
+      <tr><td>Members</td><td id="r_members"></td></tr>
+      <tr><td>Your contribution</td><td id="r_yourContrib"></td></tr>
+      <tr><td>Total contributions (est.)</td><td id="r_totalContrib"></td></tr>
+      <tr><td>Profit pool %</td><td id="r_profitPct"></td></tr>
+      <tr><td>Expected profit</td><td id="r_expectedProfit"></td></tr>
+      <tr><td>Distribution method</td><td id="r_profitMethod"></td></tr>
+      <tr><td><b>Your estimated share</b></td><td id="r_profitShare"></td></tr>
+    </table>
+
+    <h2>Islamic finance compliance checker</h2>
+    <table>
+      <tr><th>Check</th><th>Status</th></tr>
+      <tr><td>No interest (riba)</td><td id="r_c1"></td></tr>
+      <tr><td>Asset-backed & ownership path</td><td id="r_c2"></td></tr>
+      <tr><td>Transparent fees</td><td id="r_c3"></td></tr>
+      <tr><td>No predatory late penalty</td><td id="r_c4"></td></tr>
+      <tr><td>Risk & profit shared</td><td id="r_c5"></td></tr>
+      <tr><td>Contract clarity (avoid gharar)</td><td id="r_c6"></td></tr>
+    </table>
+
+    <h2>Notes</h2>
+    <p id="r_notes" class="muted"></p>
+
+    <p class="muted" style="margin-top:18px">
+      Generated by the Interest-Free Container Home Financing Calculator (single-file HTML app).
+    </p>
+  </section>
+
+<script>
+(() => {
+  // ---------- Utilities ----------
+  const $ = (id) => document.getElementById(id);
+  const fmt = (n) => {
+    const x = Number.isFinite(n) ? n : 0;
+    return x.toLocaleString(undefined,{style:"currency",currency:"USD",maximumFractionDigits:0});
+  };
+  const fmt2 = (n) => {
+    const x = Number.isFinite(n) ? n : 0;
+    return x.toLocaleString(undefined,{style:"currency",currency:"USD",maximumFractionDigits:2});
+  };
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+  function num(id){
+    const v = parseFloat($(id).value);
+    return Number.isFinite(v) ? v : 0;
+  }
+
+  function safeDateStr(){
+    const d = $("startDate").value;
+    if(!d) return "—";
+    const dt = new Date(d + "T00:00:00");
+    return dt.toLocaleDateString(undefined,{year:"numeric",month:"long",day:"numeric"});
+  }
+
+  // ---------- State persistence ----------
+  const STORAGE_KEY = "container_finance_calc_v1";
+  function loadState(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return;
+      const s = JSON.parse(raw);
+      const ids = [
+        "land","container","construction","permits",
+        "model","down","income","buffer",
+        "termYears","rate","zeroOption","adminFee","extra","startDate",
+        "members","yourContribution","totalContrib","profitPoolPct","expectedProfit","profitMethod",
+        "c_noInterest","c_assetBacked","c_clearFees","c_noPenalty","c_riskSharing","c_contractClarity",
+        "notes"
+      ];
+      ids.forEach(id=>{
+        if(!(id in s)) return;
+        const el = $(id);
+        if(!el) return;
+        if(el.type === "checkbox") el.checked = !!s[id];
+        else el.value = s[id];
+      });
+    }catch(e){}
+  }
+  function saveState(){
+    const ids = [
+      "land","container","construction","permits",
+      "model","down","income","buffer",
+      "termYears","rate","zeroOption","adminFee","extra","startDate",
+      "members","yourContribution","totalContrib","profitPoolPct","expectedProfit","profitMethod",
+      "c_noInterest","c_assetBacked","c_clearFees","c_noPenalty","c_riskSharing","c_contractClarity",
+      "notes"
+    ];
+    const s = {};
+    ids.forEach(id=>{
+      const el = $(id);
+      if(!el) return;
+      s[id] = (el.type === "checkbox") ? el.checked : el.value;
+    });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+  }
+  function clearState(){
+    localStorage.removeItem(STORAGE_KEY);
+  }
+
+  // ---------- Finance math ----------
+  function amortizedPayment(principal, annualRatePct, months){
+    if(months <= 0) return 0;
+    const r = (annualRatePct/100)/12;
+    if(r <= 0) return principal / months;
+    // P * r / (1 - (1+r)^-n)
+    return principal * (r) / (1 - Math.pow(1+r, -months));
+  }
+
+  function buildSchedules(){
+    const land = num("land");
+    const cont = num("container");
+    const cons = num("construction");
+    const perm = num("permits");
+    const total = land + cont + cons + perm;
+
+    const down = clamp(num("down"), 0, total);
+    const principal = Math.max(0, total - down);
+
+    const years = clamp(Math.round(num("termYears") || 1), 1, 40);
+    const months = years * 12;
+
+    const extra = Math.max(0, num("extra"));
+
+    // Co-op option: 0% principal-only + optional admin fee
+    const adminFee = Math.max(0, num("adminFee"));
+    const coopMode = $("zeroOption").value;
+    const coopFee = (coopMode === "service") ? adminFee : 0;
+
+    // Traditional comparison
+    const apr = clamp(num("rate"), 0, 40);
+    const tradBase = amortizedPayment(principal, apr, months);
+
+    // Build month-by-month schedules (cumulative paid).
+    // Co-op:
+    let coopBal = principal;
+    let coopCum = 0;
+    const coopSeries = [];
+    const coopPaySeries = [];
+    for(let i=1;i<=months;i++){
+      if(coopBal <= 0){
+        coopSeries.push(coopCum);
+        coopPaySeries.push(0);
+        continue;
+      }
+      const base = principal / months; // simple division (0% model)
+      const pay = Math.min(coopBal, base + extra);
+      coopBal -= pay;
+      coopCum += pay + coopFee;
+      coopSeries.push(coopCum);
+      coopPaySeries.push(pay + coopFee);
+    }
+    const coopMonthlyShown = (principal>0) ? (principal/months + extra + coopFee) : 0;
+    const coopTotalPaid = coopCum;
+
+    // Traditional amortization:
+    let tradBal = principal;
+    let tradCum = 0;
+    const tradSeries = [];
+    const tradPaySeries = [];
+    const r = (apr/100)/12;
+    for(let i=1;i<=months;i++){
+      if(tradBal <= 0){
+        tradSeries.push(tradCum);
+        tradPaySeries.push(0);
+        continue;
+      }
+      const interest = tradBal * r;
+      const payment = Math.min(tradBal + interest, tradBase + extra);
+      // Ensure payment covers interest; if not, mark negative amortization (rare if super low payment, but still)
+      const principalPay = Math.max(0, payment - interest);
+      tradBal = Math.max(0, tradBal - principalPay);
+      tradCum += payment;
+      tradSeries.push(tradCum);
+      tradPaySeries.push(payment);
+    }
+    const tradMonthlyShown = (principal>0) ? (tradBase + extra) : 0;
+    const tradTotalPaid = tradCum;
+
+    return {
+      total, principal, months, years,
+      coopMonthlyShown, coopTotalPaid, coopSeries, coopPaySeries,
+      tradMonthlyShown, tradTotalPaid, tradSeries, tradPaySeries,
+      apr, coopFee, coopMode, down,
+      costs: {land, cont, cons, perm}
+    };
+  }
+
+  // ---------- Profit sharing ----------
+  function profitShareEstimate(){
+    const members = Math.max(2, Math.round(num("members") || 2));
+    const yourC = Math.max(0, num("yourContribution"));
+    const totalC = Math.max(1, num("totalContrib"));
+    const poolPct = clamp(num("profitPoolPct"), 0, 100) / 100;
+    const profit = Math.max(0, num("expectedProfit"));
+    const method = $("profitMethod").value;
+
+    const pool = profit * poolPct;
+
+    let yourShare = 0;
+    if(method === "proRata"){
+      yourShare = pool * clamp(yourC/totalC, 0, 1);
+    } else if(method === "equal"){
+      yourShare = pool / members;
+    } else { // hybrid
+      const half = pool * 0.5;
+      const eq = half / members;
+      const pr = half * clamp(yourC/totalC, 0, 1);
+      yourShare = eq + pr;
+    }
+    return {members, yourC, totalC, poolPct, profit, method, yourShare, pool};
+  }
+
+  // ---------- Compliance score ----------
+  function complianceStatus(){
+    const checks = [
+      {id:"c_noInterest", label:"No interest (riba)"},
+      {id:"c_assetBacked", label:"Asset-backed & ownership path"},
+      {id:"c_clearFees", label:"Transparent fees"},
+      {id:"c_noPenalty", label:"No predatory late penalty"},
+      {id:"c_riskSharing", label:"Risk & profit shared"},
+      {id:"c_contractClarity", label:"Contract clarity (avoid gharar)"}
+    ];
+    const on = checks.filter(c => $(c.id).checked).length;
+    const total = checks.length;
+    const pct = on/total;
+
+    let grade = "Needs review";
+    let kind = "warn";
+    if(pct >= 0.84){ grade = "Strong alignment"; kind = "good"; }
+    else if(pct <= 0.5){ grade = "High risk flags"; kind = "bad"; }
+
+    return {on,total,pct,grade,kind,checks};
+  }
+
+  // ---------- Chart drawing (canvas) ----------
+  const canvas = $("chart");
+  const ctx = canvas.getContext("2d");
+
+  function drawChart(coopSeries, tradSeries){
+    // Handle retina scaling
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = Math.floor(rect.width * dpr);
+    canvas.height = Math.floor(220 * dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+
+    const W = rect.width;
+    const H = 220;
+    ctx.clearRect(0,0,W,H);
+
+    // Background grid
+    ctx.globalAlpha = 1;
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = "rgba(234,246,239,.12)";
+    const padL = 46, padR = 12, padT = 14, padB = 30;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+
+    // Frame
+    ctx.strokeRect(padL, padT, plotW, plotH);
+
+    // Determine max
+    const maxV = Math.max(
+      coopSeries.length ? coopSeries[coopSeries.length-1] : 0,
+      tradSeries.length ? tradSeries[tradSeries.length-1] : 0,
+      1
+    );
+
+    // Horizontal grid lines
+    const lines = 4;
+    ctx.font = "12px " + getComputedStyle(document.body).fontFamily;
+    ctx.fillStyle = "rgba(184,215,194,.95)";
+    for(let i=0;i<=lines;i++){
+      const y = padT + (plotH * (i/lines));
+      ctx.strokeStyle = "rgba(234,246,239,.10)";
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL+plotW, y); ctx.stroke();
+
+      const val = maxV * (1 - i/lines);
+      const label = fmt(val);
+      ctx.fillText(label, 6, y+4);
+    }
+
+    // X labels (start/mid/end)
+    ctx.fillStyle = "rgba(184,215,194,.95)";
+    const n = Math.max(coopSeries.length, tradSeries.length);
+    const xAt = (idx) => padL + (plotW * (idx/(n-1 || 1)));
+    const yAt = (v) => padT + plotH - (plotH * (v/maxV));
+
+    ctx.fillText("Month 1", padL, padT + plotH + 22);
+    ctx.fillText("Mid", xAt(Math.floor((n-1)/2)) - 10, padT + plotH + 22);
+    ctx.fillText("End", padL + plotW - 24, padT + plotH + 22);
+
+    function line(series, stroke){
+      if(!series || series.length < 2) return;
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = stroke;
+      ctx.beginPath();
+      for(let i=0;i<series.length;i++){
+        const x = xAt(i);
+        const y = yAt(series[i]);
+        if(i===0) ctx.moveTo(x,y);
+        else ctx.lineTo(x,y);
+      }
+      ctx.stroke();
+    }
+
+    // Filled area: interest gap (traditional - coop) as a soft band
+    if(tradSeries.length && coopSeries.length){
+      ctx.fillStyle = "rgba(255,204,102,.12)";
+      ctx.beginPath();
+      for(let i=0;i<n;i++){
+        const t = tradSeries[i] ?? tradSeries[tradSeries.length-1] ?? 0;
+        const c = coopSeries[i] ?? coopSeries[coopSeries.length-1] ?? 0;
+        const x = xAt(i);
+        const y = yAt(t);
+        if(i===0) ctx.moveTo(x,y);
+        else ctx.lineTo(x,y);
+      }
+      for(let i=n-1;i>=0;i--){
+        const c = coopSeries[i] ?? coopSeries[coopSeries.length-1] ?? 0;
+        const x = xAt(i);
+        const y = yAt(c);
+        ctx.lineTo(x,y);
+      }
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Lines
+    line(coopSeries, "rgba(25,178,107,.95)");
+    line(tradSeries, "rgba(234,246,239,.55)");
+  }
+
+  // ---------- CSV export ----------
+  function downloadText(filename, text, mime="text/plain"){
+    const blob = new Blob([text], {type:mime});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function scheduleToCSV(sched){
+    const rows = [["Month","Coop_CumulativePaid","Trad_CumulativePaid","Coop_MonthlyPaid","Trad_MonthlyPaid"]];
+    const n = Math.max(sched.coopSeries.length, sched.tradSeries.length);
+    for(let i=0;i<n;i++){
+      const cCum = sched.coopSeries[i] ?? "";
+      const tCum = sched.tradSeries[i] ?? "";
+      const cPay = sched.coopPaySeries[i] ?? "";
+      const tPay = sched.tradPaySeries[i] ?? "";
+      rows.push([i+1, cCum, tCum, cPay, tPay]);
+    }
+    return rows.map(r => r.join(",")).join("\n");
+  }
+
+  // ---------- Wizard navigation ----------
+  const steps = Array.from(document.querySelectorAll(".step"));
+  const sections = Array.from(document.querySelectorAll(".section"));
+
+  function setStep(i){
+    const idx = clamp(i, 0, steps.length-1);
+    steps.forEach(s => {
+      const active = Number(s.dataset.step) === idx;
+      s.classList.toggle("active", active);
+      s.setAttribute("aria-selected", active ? "true":"false");
+    });
+    sections.forEach(sec => sec.classList.toggle("active", Number(sec.dataset.sec) === idx));
+    // focus first input in section
+    const activeSec = sections.find(sec => sec.classList.contains("active"));
+    if(activeSec){
+      const focusable = activeSec.querySelector("input,select,textarea,button");
+      if(focusable) focusable.focus({preventScroll:true});
+    }
+  }
+
+  steps.forEach(s=>{
+    s.addEventListener("click", () => setStep(Number(s.dataset.step)));
+    s.addEventListener("keydown", (e)=>{
+      if(e.key === "Enter" || e.key === " "){
+        e.preventDefault();
+        setStep(Number(s.dataset.step));
+      }
+    });
+  });
+
+  $("next0").addEventListener("click", ()=>setStep(1));
+  $("next1").addEventListener("click", ()=>setStep(2));
+  $("next2").addEventListener("click", ()=>setStep(3));
+  $("next3").addEventListener("click", ()=>setStep(4));
+  $("back1").addEventListener("click", ()=>setStep(0));
+  $("back2").addEventListener("click", ()=>setStep(1));
+  $("back3").addEventListener("click", ()=>setStep(2));
+  $("back4").addEventListener("click", ()=>setStep(3));
+
+  // ---------- Reporting ----------
+  function fillReport(sched, ps, comp){
+    const now = new Date();
+    const model = $("model").value;
+    const modelLabel = (model==="coop") ? "Cooperative (interest-free)"
+      : (model==="traditional") ? "Traditional (interest-bearing)"
+      : "Comparison (Co-op vs Traditional)";
+    $("r_meta").textContent = `Generated ${now.toLocaleString()} • Start date: ${safeDateStr()} • Model: ${modelLabel}`;
+
+    $("r_land").textContent = fmt(sched.costs.land);
+    $("r_container").textContent = fmt(sched.costs.cont);
+    $("r_construction").textContent = fmt(sched.costs.cons);
+    $("r_permits").textContent = fmt(sched.costs.perm);
+    $("r_total").textContent = fmt(sched.total);
+    $("r_down").textContent = fmt(sched.down);
+    $("r_principal").textContent = fmt(sched.principal);
+
+    $("r_coopMonthly").textContent = fmt2(sched.coopMonthlyShown);
+    $("r_tradMonthly").textContent = fmt2(sched.tradMonthlyShown);
+    $("r_coopTotal").textContent = fmt2(sched.coopTotalPaid);
+    $("r_tradTotal").textContent = fmt2(sched.tradTotalPaid);
+
+    const avoided = Math.max(0, sched.tradTotalPaid - sched.coopTotalPaid);
+    $("r_interest").textContent = fmt2(avoided);
+
+    $("r_members").textContent = String(ps.members);
+    $("r_yourContrib").textContent = fmt(ps.yourC);
+    $("r_totalContrib").textContent = fmt(ps.totalC);
+    $("r_profitPct").textContent = (ps.poolPct*100).toFixed(1) + "%";
+    $("r_expectedProfit").textContent = fmt(ps.profit);
+    $("r_profitMethod").textContent = (ps.method==="proRata") ? "Pro-rata by contribution"
+      : (ps.method==="equal") ? "Equal split"
+      : "Hybrid (50% equal, 50% pro-rata)";
+    $("r_profitShare").textContent = fmt2(ps.yourShare);
+
+    function statusCell(ok){
+      return ok ? "✔ Yes" : "✖ Needs review";
+    }
+    const cells = ["r_c1","r_c2","r_c3","r_c4","r_c5","r_c6"];
+    const ids = ["c_noInterest","c_assetBacked","c_clearFees","c_noPenalty","c_riskSharing","c_contractClarity"];
+    ids.forEach((id, i)=>{
+      const ok = $(id).checked;
+      const el = $(cells[i]);
+      el.textContent = statusCell(ok);
+      el.className = ok ? "ok" : "no";
+    });
+
+    const budget = Math.max(0, num("income"));
+    const buffer = Math.max(0, num("buffer"));
+    const co = sched.coopMonthlyShown + buffer;
+    const tr = sched.tradMonthlyShown + buffer;
+    const affTxt = `Budget: ${fmt(budget)} • Buffer: ${fmt(buffer)} • Co-op (payment+buffer): ${fmt2(co)} • Traditional (payment+buffer): ${fmt2(tr)}`;
+    $("r_afford").textContent = affTxt;
+
+    $("r_notes").textContent = $("notes").value || "—";
+  }
+
+  // ---------- UI Updates ----------
+  function updateUI(){
+    const sched = buildSchedules();
+    const ps = profitShareEstimate();
+    const comp = complianceStatus();
+
+    // Model visibility logic
+    const model = $("model").value;
+    const showCoop = (model === "coop" || model === "compare");
+    const showTrad = (model === "traditional" || model === "compare");
+
+    // Key metrics
+    $("m_totalCost").textContent = fmt(sched.total);
+    $("m_principal").textContent = fmt(sched.principal);
+
+    // Monthly
+    $("m_coopMonthly").textContent = showCoop ? fmt2(sched.coopMonthlyShown) : "—";
+    $("m_tradMonthly").textContent = showTrad ? fmt2(sched.tradMonthlyShown) : "—";
+
+    // Totals
+    $("m_coopTotalPaid").textContent = showCoop ? fmt2(sched.coopTotalPaid) : "—";
+    $("m_tradTotalPaid").textContent = showTrad ? fmt2(sched.tradTotalPaid) : "—";
+
+    const avoided = Math.max(0, sched.tradTotalPaid - sched.coopTotalPaid);
+    $("m_interestAvoided").textContent = (showCoop && showTrad) ? fmt2(avoided) : "—";
+
+    // Affordability
+    const budget = Math.max(0, num("income"));
+    const buffer = Math.max(0, num("buffer"));
+    const pay = showCoop ? sched.coopMonthlyShown : sched.tradMonthlyShown;
+    const payPlus = pay + buffer;
+    const diff = budget - payPlus;
+    $("m_afford").textContent = (budget>0) ? (diff>=0 ? `${fmt2(diff)} under budget` : `${fmt2(Math.abs(diff))} over budget`) : "—";
+
+    // Status badge based on compliance + affordability
+    const badge = $("statusBadge");
+    const affOk = (budget<=0) ? null : (diff >= 0);
+    const complianceGood = comp.kind;
+
+    let kind = "warn";
+    let text = `${comp.grade} (${comp.on}/${comp.total} checks)`;
+    if(complianceGood === "bad") { kind = "bad"; }
+    else if(complianceGood === "good") { kind = "good"; }
+
+    if(affOk === false){
+      kind = "warn";
+      text += " • Payment exceeds budget";
+    } else if(affOk === true){
+      text += " • Budget OK";
+    }
+    badge.className = "badge " + kind;
+    badge.textContent = text;
+
+    // Profit sharing
+    $("m_profitShare").textContent = fmt2(ps.yourShare);
+    $("m_profitShareNote").textContent =
+      `Pool: ${fmt2(ps.pool)} • Method: ${
+        ps.method==="proRata" ? "Pro-rata" : ps.method==="equal" ? "Equal" : "Hybrid"
+      } • Your contribution share: ${Math.round(100 * clamp(ps.yourC/ps.totalC,0,1))}%`;
+
+    // Chart series selection based on model
+    const coopS = showCoop ? sched.coopSeries : sched.coopSeries.map(()=>0);
+    const tradS = showTrad ? sched.tradSeries : sched.tradSeries.map(()=>0);
+    drawChart(coopS, tradS);
+
+    // Chart note
+    const endCoop = sched.coopSeries[sched.coopSeries.length-1] || 0;
+    const endTrad = sched.tradSeries[sched.tradSeries.length-1] || 0;
+    const noteParts = [];
+    if(showCoop) noteParts.push(`Co-op end total: ${fmt2(endCoop)}`);
+    if(showTrad) noteParts.push(`Traditional end total: ${fmt2(endTrad)}`);
+    if(showCoop && showTrad) noteParts.push(`Estimated gap: ${fmt2(Math.max(0,endTrad-endCoop))}`);
+    $("chartNote").textContent = noteParts.join(" • ") || "—";
+
+    // Disable admin fee field when not used
+    const mode = $("zeroOption").value;
+    $("adminFee").disabled = (mode !== "service");
+
+    // Save state
+    saveState();
+
+    // Keep a cached snapshot for printing/export
+    window.__sched = sched;
+    window.__ps = ps;
+    window.__comp = comp;
+  }
+
+  // ---------- Interactions ----------
+  function wireInputs(){
+    const inputs = document.querySelectorAll("input,select,textarea");
+    inputs.forEach(el => el.addEventListener("input", updateUI));
+    inputs.forEach(el => el.addEventListener("change", updateUI));
+  }
+
+  $("recalcBtn").addEventListener("click", updateUI);
+
+  $("exportCSV").addEventListener("click", ()=>{
+    const sched = window.__sched || buildSchedules();
+    const csv = scheduleToCSV(sched);
+    downloadText("container-home-schedule.csv", csv, "text/csv");
+  });
+
+  $("copySummary").addEventListener("click", async ()=>{
+    const s = window.__sched || buildSchedules();
+    const ps = window.__ps || profitShareEstimate();
+    const model = $("model").value;
+
+    const lines = [];
+    lines.push("Container Home Financing Summary");
+    lines.push(`Start date: ${safeDateStr()}`);
+    lines.push(`Total cost: ${fmt(s.total)}`);
+    lines.push(`Down payment: ${fmt(s.down)}`);
+    lines.push(`Amount to fund: ${fmt(s.principal)}`);
+    if(model !== "traditional"){
+      lines.push(`Co-op monthly: ${fmt2(s.coopMonthlyShown)} (fee mode: ${s.coopMode}, fee: ${fmt2(s.coopFee)}/mo)`);
+      lines.push(`Co-op total paid: ${fmt2(s.coopTotalPaid)}`);
+    }
+    if(model !== "coop"){
+      lines.push(`Traditional monthly (APR ${s.apr.toFixed(2)}%): ${fmt2(s.tradMonthlyShown)}`);
+      lines.push(`Traditional total paid: ${fmt2(s.tradTotalPaid)}`);
+    }
+    if(model === "compare"){
+      lines.push(`Estimated interest avoided: ${fmt2(Math.max(0, s.tradTotalPaid - s.coopTotalPaid))}`);
+    }
+    lines.push(`Profit-sharing (your estimate): ${fmt2(ps.yourShare)} (pool ${fmt2(ps.pool)})`);
+    lines.push(`Compliance: ${window.__comp?.grade || "—"}`);
+    const txt = lines.join("\n");
+
+    try{
+      await navigator.clipboard.writeText(txt);
+      const badge = $("statusBadge");
+      const old = badge.textContent;
+      badge.textContent = "Copied summary to clipboard";
+      setTimeout(()=>badge.textContent = old, 1400);
+    }catch(e){
+      alert("Copy failed. Your browser may block clipboard access. You can still print the PDF report.");
+    }
+  });
+
+  // Print / Save as PDF
+  $("printBtn").addEventListener("click", ()=>{
+    const s = window.__sched || buildSchedules();
+    const ps = window.__ps || profitShareEstimate();
+    const comp = window.__comp || complianceStatus();
+    fillReport(s, ps, comp);
+    window.print();
+  });
+
+  // Clear functions
+  $("resetAllBtn").addEventListener("click", ()=>{
+    // Hard reset to sensible defaults (you can customize)
+    $("land").value = 25000;
+    $("container").value = 18000;
+    $("construction").value = 65000;
+    $("permits").value = 7000;
+
+    $("model").value = "coop";
+    $("down").value = 15000;
+    $("income").value = 1800;
+    $("buffer").value = 150;
+
+    $("termYears").value = 10;
+    $("rate").value = 7.2;
+    $("zeroOption").value = "zero";
+    $("adminFee").value = 35;
+    $("extra").value = 0;
+
+    $("members").value = 20;
+    $("yourContribution").value = 2500;
+    $("totalContrib").value = 60000;
+    $("profitPoolPct").value = 35;
+    $("expectedProfit").value = 15000;
+    $("profitMethod").value = "proRata";
+
+    $("c_noInterest").checked = true;
+    $("c_assetBacked").checked = true;
+    $("c_clearFees").checked = true;
+    $("c_noPenalty").checked = false;
+    $("c_riskSharing").checked = true;
+    $("c_contractClarity").checked = true;
+
+    $("notes").value = "";
+    $("startDate").value = "";
+
+    updateUI();
+    setStep(0);
+  });
+
+  $("clearDataBtn").addEventListener("click", ()=>{
+    clearState();
+    $("statusBadge").className = "badge warn";
+    $("statusBadge").textContent = "Saved data cleared. Fields reset.";
+    $("resetAllBtn").click();
+  });
+
+  // ---------- Init ----------
+  loadState();
+  wireInputs();
+  // Default start date: today (optional)
+  if(!$("startDate").value){
+    const now = new Date();
+    const yyyy = now.getFullYear();
+    const mm = String(now.getMonth()+1).padStart(2,"0");
+    const dd = String(now.getDate()).padStart(2,"0");
+    $("startDate").value = `${yyyy}-${mm}-${dd}`;
+  }
+  // Initial render after layout is ready
+  requestAnimationFrame(() => updateUI());
+  window.addEventListener("resize", ()=>updateUI());
+})();
+</script>
+</body>
+</html>
